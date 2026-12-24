@@ -10,11 +10,15 @@ import { handlePrismaError } from 'Modules/Database/PrismaUtils'
 import UserService from 'Modules/User/UserService'
 import UserSessionService from 'Modules/UserSession/UserSessionService'
 
-import { UserSession } from 'PrismaGenerated/client'
-
 import PasswordHashService from './PasswordHashService'
 import AccessTokenService, { AccessTokenJWTPayload } from './Token/AccessTokenService'
 import RefreshTokenService, { RefreshTokenJWTPayload } from './Token/RefreshTokenService'
+
+interface TokenSessionInput {
+	id: bigint
+	userId: bigint
+	refreshTokenJti: string
+}
 
 @Injectable()
 class AuthService extends Service {
@@ -30,7 +34,7 @@ class AuthService extends Service {
 		super('AuthService')
 	}
 
-	async createTokens(userSession: UserSession, currentTime: number, expireAt: number) {
+	async createTokens(userSession: TokenSessionInput, currentTime: number, expireAt: number) {
 		const accessTokenPayload = {
 			iat: currentTime,
 			user: {
@@ -95,10 +99,11 @@ class AuthService extends Service {
 		const currentRefreshTokenPayload = await this.refreshTokenService.verify(refreshToken)
 
 		try {
-			const userSession = await this.db.client.userSession.findUnique({
-				where: { refreshTokenJti: currentRefreshTokenPayload.jti },
-				include: { user: true },
+			const userSession = await this.db.client.orm.public.UserSession.where({
+				refreshTokenJti: currentRefreshTokenPayload.jti,
 			})
+				.include('user')
+				.first()
 
 			if (userSession === null) {
 				this.logger.warn('User session not found while refresh.', {
@@ -110,8 +115,7 @@ class AuthService extends Service {
 
 			if (!this.userSessionService.isSessionActive(userSession)) throw new UnauthorizedError()
 
-			// TODO: Handle this potential account compromise better, e.g. add event log, send notification, or revoke all sessions for this user.
-			// Potential account compromise, if the refresh token was used after the last refresh token was issued.
+			// Potential account compromise if the refresh token was used before lastRefreshAt.
 			if (
 				currentRefreshTokenPayload.iat <
 				userSession.lastRefreshAt.getTime() / 1000 -

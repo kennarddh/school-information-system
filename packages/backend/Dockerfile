@@ -1,4 +1,4 @@
-FROM node:lts-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
@@ -12,12 +12,9 @@ RUN npm ci --prefer-offline --no-audit
 COPY ./packages/backend/ ./packages/backend/
 COPY ./packages/common/ ./packages/common/
 
-# Dummy database url to generate prisma schema
-RUN DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy" npx -w @school-information-system/backend prisma generate
-
 RUN npm -w @school-information-system/backend run build
 
-FROM node:lts-alpine
+FROM node:24-alpine
 
 WORKDIR /app
 

@@ -1,0 +1,36 @@
+// use prisma-8
+
+model User {
+  id       BigInt @id @default(autoincrement())
+  name     String
+  username String @unique
+  password String
+
+  createdById BigInt?
+  createdBy   User?   @relation("CreatedByUser", fields: [createdById], references: [id])
+
+  userSessions UserSession[] @relation("User")
+  createdUsers User[]        @relation("CreatedByUser")
+
+  +Timestamps
+
+  @@map("users")
+}
+
+model UserSession {
+  id              BigInt @id @default(autoincrement())
+  refreshTokenJti String @unique
+
+  ipAddress String
+
+  userId BigInt
+  user   User   @relation("User", fields: [userId], references: [id])
+
+  loggedOutAt   DateTime?
+  revokedAt     DateTime?
+  expireAt      DateTime
+  lastRefreshAt DateTime         @default(now())
+  createdAt     temporal.CreatedAt
+
+  @@map("user_sessions")
+}

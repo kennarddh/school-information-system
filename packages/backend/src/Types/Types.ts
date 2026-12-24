@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Decimal } from 'PrismaGenerated/internal/prismaNamespace'
 
 export type FilteredStringUnionPrefix<
 	T extends string,
@@ -26,23 +25,21 @@ export type DeepPartialAndUndefined<T, K extends keyof T = never, V = never> = T
 	? T
 	: T extends Date
 		? T
-		: T extends Decimal
+		: T extends V
 			? T
-			: T extends V
-				? T
-				: T extends object
-					? T extends any[]
-						? T
-						: {
-								// If P is in K, it's required. Otherwise, it's optional.
-								[P in keyof T]?: P extends K
-									? DeepPartialAndUndefined<T[P], never, V>
-									: DeepPartialAndUndefined<T[P], never, V> | undefined
-							} & {
-								// This second part ensures keys in K are strictly required
-								[P in K]: DeepPartialAndUndefined<T[P], never, V>
-							}
-					: T
+			: T extends object
+				? T extends any[]
+					? T
+					: {
+							// If P is in K, it's required. Otherwise, it's optional.
+							[P in keyof T]?: P extends K
+								? DeepPartialAndUndefined<T[P], never, V>
+								: DeepPartialAndUndefined<T[P], never, V> | undefined
+						} & {
+							// This second part ensures keys in K are strictly required
+							[P in K]: DeepPartialAndUndefined<T[P], never, V>
+						}
+				: T
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
 export type DeepRemoveUndefined<T> = T extends Function

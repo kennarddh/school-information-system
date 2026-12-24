@@ -45,7 +45,6 @@ const esbuildOptions = {
 			'Utils',
 			'Validations',
 			'@school-information-system/common',
-			'PrismaGenerated',
 			'App',
 			'Errors',
 			'Routes',

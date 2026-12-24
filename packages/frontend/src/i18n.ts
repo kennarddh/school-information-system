@@ -1,4 +1,3 @@
-// eslint-disable-next-line import-x/no-named-as-default
 import i18n from 'i18next'
 import detector from 'i18next-browser-languagedetector'
 import resourcesToBackend from 'i18next-resources-to-backend'
@@ -33,7 +32,7 @@ await i18n
 		detection: {
 			order: ['localStorage', 'navigator'],
 			caches: ['localStorage'], // Automatically saves to localStorage on i18n.changeLanguage()
-			lookupLocalStorage: 'accountingAppLanguage', // The key used in localStorage
+			lookupLocalStorage: 'sisLanguage', // The key used in localStorage
 		},
 
 		interpolation: {

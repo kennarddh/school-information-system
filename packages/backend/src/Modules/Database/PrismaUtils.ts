@@ -1,21 +1,27 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { ApiErrorResource } from '@school-information-system/common'
 
 import RemoveUndefinedValueFromObject from 'Utils/RemoveUndefinedValueFromObject'
 
 import { BusinessRuleError, ConflictError, NotFoundError } from 'Errors'
 
-import { Prisma } from 'PrismaGenerated/client'
+interface PgLikeError {
+	sqlState?: string
+	constraint?: string
+	table?: string
+	detail?: string
+	cause?: unknown
+}
 
-export class ForeignKeyError extends Error {
-	constructor(public relation: string) {
-		super(`Invalid reference: ${relation} does not exist.`)
+function getPgError(error: unknown): PgLikeError | undefined {
+	if (typeof error !== 'object' || error === null) return undefined
 
-		this.name = 'ForeignKeyError'
-	}
+	const candidate = error as PgLikeError
+
+	if (typeof candidate.sqlState === 'string') return candidate
+
+	if (candidate.cause !== undefined) return getPgError(candidate.cause)
+
+	return undefined
 }
 
 export function handlePrismaError(
@@ -23,19 +29,14 @@ export function handlePrismaError(
 	resource: ApiErrorResource,
 	contextData?: Record<string, string | number | bigint | undefined>,
 ): never {
-	if (error instanceof Prisma.PrismaClientKnownRequestError) {
-		const meta = error.meta as any
+	const pgError = getPgError(error)
 
-		const pgCause = meta?.driverAdapterError?.cause
-
-		// Unique constraint violation (P2002 or Postgres 23505)
-		if (error.code === 'P2002' || pgCause?.code === '23505') {
-			const constraintName: string =
-				pgCause?.constraint?.index ??
-				pgCause?.constraint ??
-				(Array.isArray(meta?.target) ? meta.target.join(', ') : 'field')
-
-			const field = constraintName.replace(`${pgCause.table}_`, '').replace('_key', '')
+	if (pgError) {
+		// Unique constraint violation (Postgres 23505)
+		if (pgError.sqlState === '23505') {
+			const constraintName = pgError.constraint ?? 'field'
+			const tablePrefix = pgError.table ? `${pgError.table}_` : ''
+			const field = constraintName.replace(tablePrefix, '').replace('_key', '')
 
 			throw new ConflictError(resource, {
 				field,
@@ -43,19 +44,13 @@ export function handlePrismaError(
 			})
 		}
 
-		// Record not found (P2025)
-		if (error.code === 'P2025') {
-			throw new NotFoundError(resource)
-		}
-
-		// Foreign key constraint failure (P2003 or Postgres 23503)
-		if (error.code === 'P2003' || pgCause?.code === '23503') {
-			const rawConstraint: string = pgCause?.constraint ?? meta?.field_name ?? ''
+		// Foreign key constraint violation (Postgres 23503)
+		if (pgError.sqlState === '23503') {
+			const rawConstraint = pgError.constraint ?? ''
 			const fieldMatch = /_([a-zA-Z0-9]+)_fkey/.exec(rawConstraint)
-			const field = fieldMatch ? fieldMatch[1] : (meta?.field_name ?? undefined)
+			const field = fieldMatch ? fieldMatch[1] : undefined
 
-			// Case A: Deleting a record that is still in use by other tables
-			if (pgCause?.detail?.includes('is still referenced from table')) {
+			if (pgError.detail?.includes('is still referenced from table')) {
 				throw new BusinessRuleError(
 					resource,
 					`Cannot delete ${resource} because other records depend on it.`,
@@ -63,8 +58,6 @@ export function handlePrismaError(
 				)
 			}
 
-			// Case B: Inserting/updating with a foreign ID that doesn't exist
-			// We throw NotFoundError on the CURRENT resource pointing to the bad field!
 			throw new NotFoundError(resource, { field })
 		}
 	}
@@ -79,8 +72,8 @@ export interface PaginationInput {
 }
 
 export interface PrismaPaginationOutput {
-	skip: number
-	take: number
+	offset: number
+	limit: number
 }
 
 export function buildPrismaPagination(
@@ -88,10 +81,10 @@ export function buildPrismaPagination(
 	defaultLimit = 20,
 	maxLimit = 100,
 ): PrismaPaginationOutput {
-	if (!pagination) return { skip: 0, take: defaultLimit }
+	if (!pagination) return { offset: 0, limit: defaultLimit }
 
-	const take = Math.min(pagination.limit ?? defaultLimit, maxLimit)
-	const skip = pagination.offset ?? Math.max(0, (pagination.page ?? 0) * take)
+	const limit = Math.min(pagination.limit ?? defaultLimit, maxLimit)
+	const offset = pagination.offset ?? Math.max(0, (pagination.page ?? 0) * limit)
 
-	return { skip, take }
+	return { offset, limit }
 }

@@ -1,3 +1,5 @@
 /packages/frontend/build
 /packages/backend/build
-/packages/backend/prisma/generated
+/packages/backend/src/prisma/contract.json
+/packages/backend/src/prisma/contract.d.ts
+/packages/backend/migrations

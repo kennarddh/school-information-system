@@ -1,34 +1,22 @@
 import { DI, Injectable, Service } from '@celosiajs/core'
 
+import type { ResultType } from '@prisma/orm-postgres/components/runtime'
+import { and } from '@prisma/orm-postgres/orm-client'
 import {
 	ApiErrorResource,
 	SortOrder,
 	UserSessionSortField,
 } from '@school-information-system/common'
 
-import { UnauthorizedError } from 'Errors'
+import { NotFoundError, UnauthorizedError } from 'Errors'
 
 import DatabaseService from 'Modules/Database/DatabaseService'
 import { buildPrismaPagination, handlePrismaError } from 'Modules/Database/PrismaUtils'
 
-import { Prisma } from 'PrismaGenerated/client'
-
 import { FindManyOptions } from '../../Types/ServiceTypes'
 import ConfigurationService from '../Configuration/ConfigurationService'
 
-export type UserSession = Prisma.UserSessionGetPayload<{
-	select: {
-		id: true
-		refreshTokenJti: true
-		ipAddress: true
-		user: { select: { id: true; name: true } }
-		loggedOutAt: true
-		revokedAt: true
-		expireAt: true
-		lastRefreshAt: true
-		createdAt: true
-	}
-}>
+export type UserSession = ResultType<UserSessionService['baseQuery']>
 
 export interface UserSessionCreateData {
 	ipAddress: string
@@ -54,78 +42,92 @@ class UserSessionService extends Service {
 		super('UserSessionService')
 	}
 
-	private buildWhereFilter(filter?: UserSessionFilterOptions) {
-		if (!filter) return {}
-
-		const where: Prisma.UserSessionWhereInput = {}
-
-		if (filter.userId !== undefined) where.userId = filter.userId
-
-		if (filter.includeInactive !== true) {
-			where.expireAt = { gte: new Date() }
-			where.revokedAt = null
-			where.loggedOutAt = null
-		}
-
-		return where
-	}
-
-	private get dataSelect() {
-		return {
-			id: true,
-			refreshTokenJti: true,
-			ipAddress: true,
-			user: { select: { id: true, name: true } },
-			loggedOutAt: true,
-			revokedAt: true,
-			expireAt: true,
-			lastRefreshAt: true,
-			createdAt: true,
-		} satisfies Prisma.UserSessionSelect
+	private get baseQuery() {
+		return this.db.client.orm.public.UserSession.select(
+			'id',
+			'refreshTokenJti',
+			'ipAddress',
+			'loggedOutAt',
+			'revokedAt',
+			'expireAt',
+			'lastRefreshAt',
+			'createdAt',
+		).include('user', u => u.select('id', 'name'))
 	}
 
 	private generateJti() {
 		return crypto.randomUUID()
 	}
 
-	async findById(id: bigint) {
+	async findById(id: bigint): Promise<UserSession> {
 		try {
-			return await this.db.client.userSession.findUniqueOrThrow({
-				where: { id },
-				select: this.dataSelect,
-			})
+			const session = await this.baseQuery.where({ id }).first()
+
+			if (!session) throw new NotFoundError(ApiErrorResource.UserSession)
+
+			return session
 		} catch (error) {
 			handlePrismaError(error, ApiErrorResource.UserSession)
 		}
 	}
 
 	async findMany(options: UserSessionFindManyOptions = {}) {
-		const { skip, take } = buildPrismaPagination(
+		const { offset, limit } = buildPrismaPagination(
 			options.pagination,
 			this.configurationService.configurations.pagination.defaultLimit,
 			this.configurationService.configurations.pagination.defaultMaxLimit,
 		)
 
-		const where = this.buildWhereFilter(options.filter)
-		const orderBy: Prisma.UserSessionOrderByWithRelationInput = options.sort
-			? { [options.sort.field]: options.sort.order ?? SortOrder.Ascending }
-			: { id: SortOrder.Ascending }
+		const userId = options.filter?.userId
+		const includeInactive = options.filter?.includeInactive
+		const sortField = options.sort?.field
+		const isDesc = options.sort?.order === SortOrder.Descending
 
-		const [total, userSessions] = await Promise.all([
-			this.db.client.userSession.count({ where }),
-			this.db.client.userSession.findMany({
-				where,
-				select: this.dataSelect,
-				skip,
-				take,
-				orderBy,
-			}),
+		const filteredQuery = this.db.client.orm.public.UserSession.with(
+			q => userId !== undefined && q.where({ userId }),
+		).with(
+			q =>
+				includeInactive !== true &&
+				q.where(s =>
+					and(s.expireAt.gte(new Date()), s.revokedAt.isNull(), s.loggedOutAt.isNull()),
+				),
+		)
+
+		const [{ total }, userSessions] = await Promise.all([
+			filteredQuery.aggregate(agg => ({ total: agg.count() })),
+			filteredQuery
+				.select(
+					'id',
+					'refreshTokenJti',
+					'ipAddress',
+					'loggedOutAt',
+					'revokedAt',
+					'expireAt',
+					'lastRefreshAt',
+					'createdAt',
+				)
+				.include('user', u => u.select('id', 'name'))
+				.orderBy(s => {
+					switch (sortField) {
+						case UserSessionSortField.CreatedAt:
+							return isDesc ? s.createdAt.desc() : s.createdAt.asc()
+						case UserSessionSortField.LastRefreshAt:
+							return isDesc ? s.lastRefreshAt.desc() : s.lastRefreshAt.asc()
+						case UserSessionSortField.ExpireAt:
+							return isDesc ? s.expireAt.desc() : s.expireAt.asc()
+						default:
+							return s.id.asc()
+					}
+				})
+				.offset(offset)
+				.limit(limit)
+				.all(),
 		])
 
 		return {
 			pagination: {
 				page: options.pagination?.page ?? 0,
-				limit: take,
+				limit,
 				total,
 			},
 			items: userSessions,
@@ -134,11 +136,11 @@ class UserSessionService extends Service {
 
 	async create(data: UserSessionCreateData) {
 		try {
-			return await this.db.client.userSession.create({
-				data: {
-					...data,
-					refreshTokenJti: this.generateJti(),
-				},
+			return await this.db.client.orm.public.UserSession.create({
+				ipAddress: data.ipAddress,
+				userId: data.userId,
+				expireAt: data.expireAt,
+				refreshTokenJti: this.generateJti(),
 			})
 		} catch (error) {
 			handlePrismaError(error, ApiErrorResource.UserSession)
@@ -147,10 +149,11 @@ class UserSessionService extends Service {
 
 	async revoke(id: bigint) {
 		try {
-			await this.db.client.userSession.update({
-				where: { id },
-				data: { revokedAt: new Date() },
+			const updated = await this.db.client.orm.public.UserSession.where({ id }).updateFirst({
+				revokedAt: new Date(),
 			})
+
+			if (!updated) throw new NotFoundError(ApiErrorResource.UserSession)
 		} catch (error) {
 			handlePrismaError(error, ApiErrorResource.UserSession)
 		}
@@ -158,16 +161,15 @@ class UserSessionService extends Service {
 
 	async revokeAllByUserId(userId: bigint) {
 		try {
-			await this.db.client.userSession.updateMany({
-				where: {
-					userId,
-					revokedAt: null,
-					loggedOutAt: null,
-					expireAt: { gte: new Date() },
-				},
-				data: {
-					revokedAt: new Date(),
-				},
+			await this.db.client.orm.public.UserSession.where(s =>
+				and(
+					s.userId.eq(userId),
+					s.revokedAt.isNull(),
+					s.loggedOutAt.isNull(),
+					s.expireAt.gte(new Date()),
+				),
+			).updateAndCount({
+				revokedAt: new Date(),
 			})
 		} catch (error) {
 			handlePrismaError(error, ApiErrorResource.UserSession)
@@ -176,16 +178,13 @@ class UserSessionService extends Service {
 
 	async logout(id: bigint) {
 		try {
-			await this.db.client.userSession.update({
-				where: {
-					id,
-					loggedOutAt: null,
-					revokedAt: null,
-				},
-				data: {
-					loggedOutAt: new Date(),
-				},
+			const updated = await this.db.client.orm.public.UserSession.where(s =>
+				and(s.id.eq(id), s.loggedOutAt.isNull(), s.revokedAt.isNull()),
+			).updateFirst({
+				loggedOutAt: new Date(),
 			})
+
+			if (!updated) throw new NotFoundError(ApiErrorResource.UserSession)
 		} catch (error) {
 			handlePrismaError(error, ApiErrorResource.UserSession)
 		}
@@ -210,24 +209,24 @@ class UserSessionService extends Service {
 
 	async refresh(id: bigint, expireAt: Date) {
 		try {
-			return await this.db.client.userSession.update({
-				where: { id },
-				data: {
-					lastRefreshAt: new Date(),
-					refreshTokenJti: this.generateJti(),
-					expireAt,
-				},
+			const updated = await this.db.client.orm.public.UserSession.where({ id }).updateFirst({
+				lastRefreshAt: new Date(),
+				refreshTokenJti: this.generateJti(),
+				expireAt,
 			})
+
+			if (!updated) throw new NotFoundError(ApiErrorResource.UserSession)
+
+			return updated
 		} catch (error) {
 			handlePrismaError(error, ApiErrorResource.UserSession)
 		}
 	}
 
 	async getSessionDetails(id: bigint) {
-		const session = await this.db.client.userSession.findUnique({
-			where: { id },
-			include: { user: true },
-		})
+		const session = await this.db.client.orm.public.UserSession.where({ id })
+			.include('user')
+			.first()
 
 		if (!session || !this.isSessionActive(session)) {
 			throw new UnauthorizedError('Session is invalid or expired.')

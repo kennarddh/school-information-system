@@ -1,1 +1,1 @@
-# Accounting App Backend
+# School Information System Backend

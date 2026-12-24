@@ -1,6 +1,5 @@
 import { DI, DependencyScope, Injectable, Service } from '@celosiajs/core'
 
-import { PrismaPg } from '@prisma/adapter-pg'
 import postgres from '@prisma/orm-postgres/runtime'
 import { contractFromJson } from '@prisma/orm-postgres/static'
 import { AsyncLocalStorage } from 'async_hooks'
@@ -8,64 +7,38 @@ import { AsyncLocalStorage } from 'async_hooks'
 import ConfigurationService from 'Modules/Configuration/ConfigurationService'
 
 import type { Contract } from '../../prisma/contract.d'
-import contractJson from '../../prisma/contract.json'
+import contractJson from '../../prisma/contract.json' with { type: 'json' }
 
-type ConfiguredPrismaClient = PrismaClient<'info' | 'query' | 'warn'>
+const createDbClient = (url: string, log: { warn: (message: string, meta?: unknown) => void }) =>
+	postgres({
+		contract: contractFromJson<Contract>(contractJson),
+		url,
+		verifyContractSignature: 'onFirstUse',
+		log: {
+			warn: event => log.warn('Prisma runtime warning.', event),
+		},
+	})
+
+export type DbClient = ReturnType<typeof createDbClient>
+export type DbTx = Parameters<Parameters<DbClient['transaction']>[0]>[0]
 
 @Injectable(DependencyScope.Singleton)
 class DatabaseService extends Service {
-	private _prisma: ConfiguredPrismaClient
+	private _db: DbClient
 
-	private asyncLocalStorage = new AsyncLocalStorage<Prisma.TransactionClient>()
+	private asyncLocalStorage = new AsyncLocalStorage<DbTx>()
 
 	constructor(configurationService = DI.get(ConfigurationService)) {
 		super('DatabaseService')
 
-		const adapter = new PrismaPg({
-			connectionString: configurationService.configurations.databaseUrl,
-		})
-
-		const db = postgres({
-			contract: contractFromJson<Contract>(contractJson),
-			url: process.env['DATABASE_URL']!,
-		})
-
-		this._prisma = new PrismaClient({
-			adapter,
-			log: [
-				{
-					emit: 'event',
-					level: 'query',
-				},
-				{
-					emit: 'event',
-					level: 'info',
-				},
-				{
-					emit: 'event',
-					level: 'warn',
-				},
-			],
-		})
-
-		this._prisma.$on('query', event => {
-			this.logger.debug('Query.', event)
-		})
-
-		this._prisma.$on('info', event => {
-			this.logger.info('Information.', event)
-		})
-
-		this._prisma.$on('warn', event => {
-			this.logger.warn('Warn event.', event)
-		})
+		this._db = createDbClient(configurationService.configurations.databaseUrl, this.logger)
 	}
 
 	async connect() {
 		this.logger.info('Init.')
 
 		try {
-			await this._prisma.$connect()
+			await this._db.connect()
 
 			const isReady = await this.isReady()
 
@@ -86,14 +59,16 @@ class DatabaseService extends Service {
 	async disconnect() {
 		this.logger.info('Disconnecting.')
 
-		await this._prisma.$disconnect()
+		await this._db.close()
 
 		this.logger.info('Disconnected.')
 	}
 
 	public async isReady() {
 		try {
-			await this._prisma.$queryRaw`SELECT 1`
+			await this._db.query(
+				this._db.raw.sql`SELECT 1 AS ok`.returnsRow({ ok: 'pg/int4@1' }).build(),
+			)
 
 			return true
 		} catch (error) {
@@ -104,25 +79,23 @@ class DatabaseService extends Service {
 	}
 
 	/**
-	 * Always returns the current active transaction client if inside a transaction,
-	 * or the root prisma client if outside.
+	 * Always returns the current active transaction context if inside a transaction,
+	 * or the root Prisma 8 client if outside.
 	 */
-	get client(): Prisma.TransactionClient | PrismaClient {
-		return this.asyncLocalStorage.getStore() ?? this._prisma
+	get client(): DbClient | DbTx {
+		return this.asyncLocalStorage.getStore() ?? this._db
 	}
 
 	/**
 	 * Reusable Unit of Work transaction runner.
-	 * Automatically handles nested calls: If a transaction is already active,
-	 * it joins the existing one rather than spawning a new one.
+	 * Joins the existing transaction if one is already active.
 	 */
-	async transaction<T>(fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
+	async transaction<T>(fn: (tx: DbTx) => Promise<T>): Promise<T> {
 		const currentTx = this.asyncLocalStorage.getStore()
 
 		if (currentTx) return await fn(currentTx)
 
-		// Otherwise, start a new transaction and bind it to the async context
-		return await this._prisma.$transaction(async tx => {
+		return await this._db.transaction(async tx => {
 			return await this.asyncLocalStorage.run(tx, async () => {
 				return await fn(tx)
 			})

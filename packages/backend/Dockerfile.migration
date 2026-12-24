@@ -1,17 +1,14 @@
-FROM node:lts-alpine
+FROM node:24-alpine
 
 WORKDIR /app
 
 COPY package.json package-lock.json tsconfig.json ./
-COPY ./packages/backend/package.json ./packages/backend/
-COPY ./packages/common/package.json ./packages/common/
+COPY ./packages/backend/package.json ./packages/backend/package.json
+COPY ./packages/common/package.json ./packages/common/package.json
 
 RUN npm ci --prefer-offline --no-audit
 
 COPY ./packages/common/ ./packages/common/
 COPY ./packages/backend/ ./packages/backend/
 
-# Dummy database url to generate prisma schema
-RUN DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy" npx -w @school-information-system/backend prisma generate
-
-ENTRYPOINT ["/bin/sh", "-c", "export DATABASE_URL=$(cat \"$DATABASE_URL_FILE\") && npx -w @school-information-system/backend prisma migrate deploy && npx tsx ./packages/backend/prisma/prodSeed.ts"]
+ENTRYPOINT ["/bin/sh", "-c", "export DATABASE_URL=$(cat \"$DATABASE_URL_FILE\") && npx -w @school-information-system/backend prisma db migrate && npx -w @school-information-system/backend prisma db verify && npx tsx ./packages/backend/scripts/prodSeed.ts"]

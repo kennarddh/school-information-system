@@ -24,7 +24,9 @@ export default defineConfig(
 			'packages/frontend/build/**/*',
 			'packages/frontend/dev-dist/**/*',
 			'packages/backend/build/**/*',
-			'packages/backend/prisma/generated/**/*',
+			'packages/backend/src/prisma/contract.d.ts',
+			'packages/backend/src/prisma/contract.json',
+			'packages/backend/migrations/**/*',
 		],
 	},
 	{

@@ -1,7 +1,7 @@
 {
 	"name": "@school-information-system/common",
 	"version": "1.0.0",
-	"description": "Accounting App Common",
+	"description": "School Information System Common",
 	"type": "module",
 	"main": "./src/index.ts",
 	"repository": {

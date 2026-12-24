@@ -1,31 +1,23 @@
 import { DI, Injectable, Service } from '@celosiajs/core'
 
+import type { ResultType } from '@prisma/orm-postgres/components/runtime'
+import { or } from '@prisma/orm-postgres/orm-client'
 import { ApiErrorResource, SortOrder, UserSortField } from '@school-information-system/common'
 
 import { DeepPartialAndUndefined } from 'Types/Types'
 
 import RemoveUndefinedValueFromObject from 'Utils/RemoveUndefinedValueFromObject'
 
+import { NotFoundError } from 'Errors'
+
 import DatabaseService from 'Modules/Database/DatabaseService'
 import { buildPrismaPagination, handlePrismaError } from 'Modules/Database/PrismaUtils'
-
-import { Prisma } from 'PrismaGenerated/client'
 
 import { FindManyOptions } from '../../Types/ServiceTypes'
 import PasswordHashService from '../Auth/PasswordHashService'
 import ConfigurationService from '../Configuration/ConfigurationService'
 
-export type User = Prisma.UserGetPayload<{
-	select: {
-		id: true
-		username: true
-		password: true
-		createdBy: { select: { id: true; name: true } }
-		name: true
-		createdAt: true
-		updatedAt: true
-	}
-}>
+export type User = ResultType<UserService['baseQuery']>
 
 export interface UserCreateData {
 	name: string
@@ -56,87 +48,75 @@ class UserService extends Service {
 		super('UserService')
 	}
 
-	private buildWhereFilter(filter?: UserFilterOptions) {
-		if (!filter) return {}
-
-		const where: Prisma.UserWhereInput = {}
-
-		if (filter.search !== undefined)
-			where.OR = [
-				{
-					name: {
-						contains: filter.search,
-						mode: 'insensitive',
-					},
-				},
-				{
-					username: {
-						contains: filter.search,
-						mode: 'insensitive',
-					},
-				},
-			]
-
-		return where
+	private get baseQuery() {
+		return this.db.client.orm.public.User.select(
+			'id',
+			'username',
+			'password',
+			'name',
+			'createdAt',
+			'updatedAt',
+		).include('createdBy', u => u.select('id', 'name'))
 	}
 
-	private get dataSelect() {
-		return {
-			id: true,
-			username: true,
-			password: true,
-			createdBy: { select: { id: true, name: true } },
-			name: true,
-			createdAt: true,
-			updatedAt: true,
-		} satisfies Prisma.UserSelect
-	}
-
-	async findById(id: bigint) {
+	async findById(id: bigint): Promise<User> {
 		try {
-			return await this.db.client.user.findUniqueOrThrow({
-				where: { id },
-				select: this.dataSelect,
-			})
+			const user = await this.baseQuery.where({ id }).first()
+
+			if (!user) throw new NotFoundError(ApiErrorResource.User)
+
+			return user
 		} catch (error) {
 			handlePrismaError(error, ApiErrorResource.User)
 		}
 	}
 
-	async findByUsername(username: string) {
-		return await this.db.client.user.findUnique({
-			where: { username },
-			select: this.dataSelect,
-		})
+	async findByUsername(username: string): Promise<User | null> {
+		return await this.baseQuery.where({ username }).first()
 	}
 
 	async findMany(options: UserFindManyOptions = {}) {
-		const { skip, take } = buildPrismaPagination(
+		const { offset, limit } = buildPrismaPagination(
 			options.pagination,
 			this.configurationService.configurations.pagination.defaultLimit,
 			this.configurationService.configurations.pagination.defaultMaxLimit,
 		)
 
-		const where = this.buildWhereFilter(options.filter)
-		const orderBy: Prisma.UserOrderByWithRelationInput = options.sort
-			? { [options.sort.field]: options.sort.order ?? SortOrder.Ascending }
-			: { id: SortOrder.Ascending }
+		const search = options.filter?.search
+		const sortField = options.sort?.field
+		const isDesc = options.sort?.order === SortOrder.Descending
 
-		const [total, users] = await Promise.all([
-			this.db.client.user.count({ where }),
-			this.db.client.user.findMany({
-				where,
-				select: this.dataSelect,
-				skip,
-				take,
-				orderBy,
-			}),
+		const filteredQuery = this.db.client.orm.public.User.with(
+			q =>
+				search !== undefined &&
+				search !== '' &&
+				q.where(u => or(u.name.ilike(`%${search}%`), u.username.ilike(`%${search}%`))),
+		)
+
+		const [{ total }, users] = await Promise.all([
+			filteredQuery.aggregate(agg => ({ total: agg.count() })),
+			filteredQuery
+				.select('id', 'username', 'password', 'name', 'createdAt', 'updatedAt')
+				.include('createdBy', u => u.select('id', 'name'))
+				.orderBy(u => {
+					switch (sortField) {
+						case UserSortField.Name:
+							return isDesc ? u.name.desc() : u.name.asc()
+						case UserSortField.CreatedAt:
+							return isDesc ? u.createdAt.desc() : u.createdAt.asc()
+						default:
+							return u.id.asc()
+					}
+				})
+				.offset(offset)
+				.limit(limit)
+				.all(),
 		])
 
 		return {
 			pagination: {
 				page: options.pagination?.page ?? 0,
-				limit: take,
+				limit,
 				total,
 			},
 			items: users,
@@ -146,15 +126,12 @@ class UserService extends Service {
 	async create(data: UserCreateData) {
 		const passwordDigest = await this.passwordHashService.hash(data.password)
 
-		const { password: _, ...newData } = data
-
 		try {
-			// If the username is taken, the DB will reject it instantly.
-			return await this.db.client.user.create({
-				data: {
-					...newData,
-					password: passwordDigest,
-				},
+			return await this.db.client.orm.public.User.create({
+				name: data.name,
+				username: data.username,
+				password: passwordDigest,
+				...(data.createdById !== undefined ? { createdById: data.createdById } : {}),
 			})
 		} catch (error) {
 			handlePrismaError(error, ApiErrorResource.User)
@@ -165,24 +142,27 @@ class UserService extends Service {
 		const passwordDigest = await this.passwordHashService.hash(newPassword)
 
 		try {
-			// 2. Update directly. (Will throw NotFoundError if `id` doesn't exist).
-			await this.db.client.user.update({
-				where: { id },
-				data: { password: passwordDigest },
+			const updated = await this.db.client.orm.public.User.where({ id }).updateFirst({
+				password: passwordDigest,
 			})
+
+			if (!updated) throw new NotFoundError(ApiErrorResource.User)
 		} catch (error) {
 			handlePrismaError(error, ApiErrorResource.User)
 		}
 	}
 
 	async update(id: bigint, data: DeepPartialAndUndefined<UserUpdateData>) {
-		const updateData: Prisma.UserUpdateArgs['data'] = RemoveUndefinedValueFromObject(data)
+		const updateData = RemoveUndefinedValueFromObject(data)
+
+		if (Object.keys(updateData).length === 0) return
 
 		try {
-			await this.db.client.user.update({
-				where: { id },
-				data: updateData,
-			})
+			const updated = await this.db.client.orm.public.User.where({ id }).updateFirst(
+				updateData,
+			)
+
+			if (!updated) throw new NotFoundError(ApiErrorResource.User)
 		} catch (error) {
 			handlePrismaError(error, ApiErrorResource.User)
 		}

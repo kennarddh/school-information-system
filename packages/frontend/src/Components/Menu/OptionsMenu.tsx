@@ -1,7 +1,5 @@
 import { FC, MouseEvent, useCallback, useState } from 'react'
 
-import { Link } from 'react-router'
-
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded'
 import MoreVertRoundedIcon from '@mui/icons-material/MoreVertRounded'
 
@@ -68,9 +66,9 @@ const OptionsMenu: FC = () => {
 					},
 				}}
 			>
-				<MenuItem component={Link} to='/profile'>
+				{/* <MenuItem component={Link} to='/profile'>
 					<ListItemText>{t('navigations.links.profile')}</ListItemText>
-				</MenuItem>
+				</MenuItem> */}
 				<Divider />
 				<MenuItem
 					onClick={logout}

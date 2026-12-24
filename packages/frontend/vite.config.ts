@@ -72,9 +72,9 @@ export default defineConfig(({ mode }) => {
 				manifest: {
 					id: 'school-information-system',
 					start_url: `${base}index.html`,
-					name: 'Accounting App',
-					short_name: 'Accounting App',
-					description: 'Accounting App',
+					name: 'School Information System',
+					short_name: 'School Information System',
+					description: 'School Information System',
 					theme_color: '#ffffff',
 					background_color: '#ffffff',
 					display: 'standalone',

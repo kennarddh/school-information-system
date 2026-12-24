@@ -17,9 +17,8 @@
 			"Errors": ["./src/Errors.ts"],
 			"App": ["./src/App.ts"],
 			"Validations/*": ["./src/Validations/*"],
-			"@school-information-system/common": ["../common/src"],
-			"PrismaGenerated/*": ["./prisma/generated/*"]
+			"@school-information-system/common": ["../common/src"]
 		}
 	},
-	"include": ["src", "prisma", "prisma.config.ts", "../common/src"]
+	"include": ["src", "prisma.config.ts", "../common/src"]
 }

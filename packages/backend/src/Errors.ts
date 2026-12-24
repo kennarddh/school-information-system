@@ -64,7 +64,7 @@ export class SessionInactiveError extends DomainError {
 	}
 }
 
-// When accounting math or domain invariants fail (unbalanced, negative amount, etc.)
+// When math or domain invariants fail (unbalanced, negative amount, etc.)
 export class BusinessRuleError extends DomainError {
 	readonly kind = ApiErrorKind.Invalid
 

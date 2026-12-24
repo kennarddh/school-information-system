@@ -11,8 +11,6 @@ export enum ApiErrorResource {
 	User = 'User',
 	UserSession = 'UserSession',
 	Username = 'Username',
-	Duration = 'Duration',
-	DateTime = 'DateTime',
 }
 
 export enum ApiErrorKind {
@@ -33,8 +31,8 @@ export enum ApiErrorKind {
 export interface ApiOtherError {
 	resource: ApiErrorResource | null
 	kind: ApiErrorKind
-	field?: string // The exact input or array field (e.g., "entryNumber", "lines[2].accountId")
-	meta?: Record<string, string | number> // Dynamic values for i18n interpolation (e.g., { code: "101", name: "Cash" })
+	field?: string
+	meta?: Record<string, string | number>
 }
 
 export enum UserSessionSortField {
@@ -46,10 +44,4 @@ export enum UserSessionSortField {
 export enum UserSortField {
 	Name = 'name',
 	CreatedAt = 'createdAt',
-}
-
-export enum FilterEnableDisable {
-	Active = 'Active',
-	All = 'All',
-	Disabled = 'Disabled',
 }

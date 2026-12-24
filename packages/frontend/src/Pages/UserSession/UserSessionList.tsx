@@ -14,7 +14,7 @@ import {
 	GridGetRowsResponse,
 } from '@mui/x-data-grid'
 
-import { UserSessionSortField, UserSortField } from '@school-information-system/common'
+import { UserSessionSortField } from '@school-information-system/common'
 import { useTranslation } from 'react-i18next'
 
 import ListPageTemplate, { ListPageTemplateHandle } from 'Components/ListPageTemplate'
@@ -140,7 +140,7 @@ const UserSessionList: FC = () => {
 			title={t('userSessions.list.title')}
 			dataSource={UserDataSource}
 			columns={Columns}
-			sortFieldEnum={UserSortField}
+			sortFieldEnum={UserSessionSortField}
 			onFilterReset={OnFilterReset}
 			cannotBeCreated
 			filterSlot={

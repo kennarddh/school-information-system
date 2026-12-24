@@ -1,0 +1,11 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+mixin Timestamps {
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+}

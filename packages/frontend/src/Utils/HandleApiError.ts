@@ -24,11 +24,6 @@ const HandleApiError = (error: unknown): string => {
 				return t('errors.accessDenied.text')
 			}
 
-			// Specific check: Closed accounting period lock
-			if (firstError.meta?.date) {
-				return t('errors.periodClosed', { date: firstError.meta.date })
-			}
-
 			// Build key cascade
 			const candidateKeys: string[] = []
 

@@ -12,7 +12,7 @@ export const ApplicationConfigurationSchema = z.object({
 	nodeEnv: z.string(),
 	host: z.string(),
 	port: z.int(),
-	databaseUrl: z.string(),
+	databaseUrl: z.url({ protocol: /^postgres(ql)?$/ }),
 	tokens: z.object({
 		access: z.object({
 			secret: z.string(),

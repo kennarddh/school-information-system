@@ -3,6 +3,6 @@
 		"composite": true,
 		"types": ["node"]
 	},
-	"include": ["build.ts", "esbuildOptions.ts"],
+	"include": ["build.ts", "esbuildOptions.ts", "seed.ts", "prodSeed.ts"],
 	"extends": "../tsconfig.json"
 }

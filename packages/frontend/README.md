@@ -1,1 +1,1 @@
-# Accounting App Frontend
+# School Information System Frontend
