@@ -1,0 +1,16 @@
+{
+	"name": "@school-information-system/common",
+	"version": "1.0.0",
+	"description": "Accounting App Common",
+	"type": "module",
+	"main": "./src/index.ts",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/kennarddh/school-information-system.git"
+	},
+	"author": "kennarddh",
+	"bugs": {
+		"url": "https://github.com/kennarddh/school-information-system/issues"
+	},
+	"homepage": "https://github.com/kennarddh/school-information-system#readme"
+}

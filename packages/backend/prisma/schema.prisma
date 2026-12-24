@@ -1,0 +1,336 @@
+generator client {
+    provider        = "prisma-client"
+    previewFeatures = ["relationJoins", "typedSql"]
+    output          = "./generated/"
+
+    runtime                = "nodejs"
+    moduleFormat           = "esm"
+    generatedFileExtension = "ts"
+    importFileExtension    = ""
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+model Account {
+    id   BigInt @id @default(autoincrement())
+    code String @unique(map: "accounts_code_key")
+    name String
+    type String @db.VarChar(50)
+
+    createdAt    DateTime      @default(now())
+    updatedAt    DateTime      @updatedAt
+    disabledAt   DateTime?
+    journalLines JournalLine[]
+
+    configCashAccounts             PosConfiguration[] @relation("ConfigCashAccount")
+    configBankAccounts             PosConfiguration[] @relation("ConfigBankAccount")
+    configSalesRevenueAccounts     PosConfiguration[] @relation("ConfigSalesRevenueAccount")
+    configInventoryAssetAccounts   PosConfiguration[] @relation("ConfigInventoryAssetAccount")
+    configCogsAccounts             PosConfiguration[] @relation("ConfigCogsAccount")
+    configSpoilageExpenseAccounts  PosConfiguration[] @relation("ConfigSpoilageExpenseAccount")
+    configShrinkageExpenseAccounts PosConfiguration[] @relation("ConfigShrinkageExpenseAccount")
+    configInventoryGainAccounts    PosConfiguration[] @relation("ConfigInventoryGainAccount")
+    configAccountsPayableAccounts  PosConfiguration[] @relation("ConfigAccountsPayableAccount")
+    configRoundingAccounts         PosConfiguration[] @relation("ConfigRoundingAccount")
+
+    @@map("accounts")
+}
+
+model JournalEntry {
+    id          BigInt   @id @default(autoincrement())
+    entryNumber String   @unique(map: "journal_entries_entryNumber_key")
+    date        DateTime // Date the transaction affects books
+    description String   @db.Text
+
+    createdById BigInt
+    createdBy   User   @relation("JournalEntryCreator", fields: [createdById], references: [id])
+
+    lines JournalLine[]
+
+    stockAdjustments StockAdjustment[] @relation("StockAdjustmentJournalEntry")
+    order            Order?            @relation("OrderJournalEntry")
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([date])
+    @@map("journal_entries")
+}
+
+model JournalLine {
+    id BigInt @id @default(autoincrement())
+
+    journalEntryId BigInt
+    journalEntry   JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+
+    accountId BigInt
+    account   Account @relation(fields: [accountId], references: [id])
+
+    debit  Decimal @default(0) @db.Decimal(28, 4)
+    credit Decimal @default(0) @db.Decimal(28, 4)
+
+    description String
+
+    createdAt DateTime @default(now())
+
+    @@index([accountId])
+    @@index([journalEntryId])
+    @@map("journal_lines")
+}
+
+model Category {
+    id       BigInt    @id @default(autoincrement())
+    name     String    @unique(map: "categories_name_key")
+    products Product[]
+
+    createdAt  DateTime  @default(now())
+    disabledAt DateTime?
+
+    @@map("categories")
+}
+
+model Product {
+    id   BigInt @id @default(autoincrement())
+    sku  String @unique(map: "products_sku_key")
+    name String
+
+    price     Decimal @db.Decimal(28, 4) // Selling price
+    costPrice Decimal @default(0) @db.Decimal(28, 4)
+
+    currentStock Decimal @default(0) @db.Decimal(28, 4) // Cached current stock for fast reads
+
+    categoryId BigInt
+    category   Category @relation(fields: [categoryId], references: [id])
+
+    orderItems       OrderItem[]
+    stockMovements   StockMovement[]
+    stockAdjustments StockAdjustmentItem[]
+
+    disabledAt DateTime?
+    createdAt  DateTime  @default(now())
+    updatedAt  DateTime  @updatedAt
+
+    @@map("products")
+}
+
+model StockMovement {
+    id BigInt @id @default(autoincrement())
+
+    productId BigInt
+    product   Product @relation(fields: [productId], references: [id])
+
+    type        String  @db.VarChar(50)
+    quantity    Decimal @db.Decimal(28, 4) // Positive (+5 in), Negative (-2 out)
+    costPerUnit Decimal @default(0) @db.Decimal(28, 4)
+
+    // Exactly one of these two is populated:
+    orderId BigInt?
+    order   Order?  @relation(fields: [orderId], references: [id])
+
+    stockAdjustmentId BigInt?
+    stockAdjustment   StockAdjustment? @relation(fields: [stockAdjustmentId], references: [id])
+
+    createdById BigInt
+    createdBy   User   @relation("StockMovementCreator", fields: [createdById], references: [id])
+
+    createdAt DateTime @default(now())
+
+    @@index([productId])
+    @@index([type])
+    @@index([createdAt])
+    @@map("stock_movements")
+}
+
+model StockAdjustment {
+    id               BigInt   @id @default(autoincrement())
+    adjustmentNumber String   @unique(map: "stock_adjustments_adjustmentNumber_key")
+    date             DateTime @default(now())
+    type             String   @db.VarChar(50)
+    reason           String
+
+    totalCost Decimal @default(0) @db.Decimal(28, 4)
+
+    supplierId BigInt?
+    supplier   Supplier? @relation(fields: [supplierId], references: [id])
+
+    createdById BigInt
+    createdBy   User   @relation("StockAdjustmentCreator", fields: [createdById], references: [id])
+
+    items          StockAdjustmentItem[]
+    stockMovements StockMovement[]
+
+    journalEntryId BigInt?       @unique(map: "stock_adjustments_journalEntryId_key")
+    journalEntry   JournalEntry? @relation("StockAdjustmentJournalEntry", fields: [journalEntryId], references: [id])
+
+    createdAt DateTime @default(now())
+
+    @@map("stock_adjustments")
+}
+
+model StockAdjustmentItem {
+    id BigInt @id @default(autoincrement())
+
+    stockAdjustmentId BigInt
+    stockAdjustment   StockAdjustment @relation(fields: [stockAdjustmentId], references: [id], onDelete: Cascade)
+
+    productId BigInt
+    product   Product @relation(fields: [productId], references: [id])
+
+    quantity     Decimal @db.Decimal(28, 4) // Positive (+5 received), Negative (-2 spoiled)
+    unitCost     Decimal @db.Decimal(28, 4)
+    subtotalCost Decimal @db.Decimal(28, 4) // quantity * unitCost
+
+    @@map("stock_adjustment_items")
+}
+
+model Order {
+    id          BigInt   @id @default(autoincrement())
+    orderNumber String   @unique(map: "orders_orderNumber_key")
+    date        DateTime @default(now())
+    status      String   @db.VarChar(50)
+
+    paymentMethod String  @db.VarChar(50)
+    totalAmount   Decimal @db.Decimal(28, 4) // Total paid by customer
+    totalCost     Decimal @default(0) @db.Decimal(28, 4) // Total COGS cost
+
+    createdById BigInt
+    cashier     User   @relation("OrderCashier", fields: [createdById], references: [id])
+
+    items          OrderItem[]
+    stockMovements StockMovement[]
+
+    journalEntryId BigInt?       @unique(map: "orders_journalEntryId_key")
+    journalEntry   JournalEntry? @relation("OrderJournalEntry", fields: [journalEntryId], references: [id])
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@map("orders")
+}
+
+model OrderItem {
+    id BigInt @id @default(autoincrement())
+
+    orderId BigInt
+    order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+    productId BigInt
+    product   Product @relation(fields: [productId], references: [id])
+
+    quantity  Decimal @db.Decimal(28, 4)
+    unitPrice Decimal @db.Decimal(28, 4) // Historical price at time of sale
+    unitCost  Decimal @db.Decimal(28, 4) // Historical cost at time of sale
+    subtotal  Decimal @db.Decimal(28, 4) // quantity * unitPrice
+
+    @@index([orderId])
+    @@index([productId])
+    @@map("order_items")
+}
+
+model PosConfiguration {
+    id Int @id @default(1) // Singleton: Always row ID 1
+
+    // ACCOUNTING GL ACCOUNT MAPPINGS
+    // A. Cash & Bank
+    cashAccountId BigInt
+    cashAccount   Account @relation("ConfigCashAccount", fields: [cashAccountId], references: [id])
+
+    bankAccountId BigInt
+    bankAccount   Account @relation("ConfigBankAccount", fields: [bankAccountId], references: [id])
+
+    // B. Sales & Revenue
+    salesRevenueAccountId BigInt
+    salesRevenueAccount   Account @relation("ConfigSalesRevenueAccount", fields: [salesRevenueAccountId], references: [id])
+
+    // C. Inventory & Cost of Goods Sold (COGS)
+    inventoryAssetAccountId BigInt
+    inventoryAssetAccount   Account @relation("ConfigInventoryAssetAccount", fields: [inventoryAssetAccountId], references: [id])
+
+    cogsAccountId BigInt
+    cogsAccount   Account @relation("ConfigCogsAccount", fields: [cogsAccountId], references: [id])
+
+    // D. Stock Adjustments (Waste, Shortage, Gain)
+    spoilageExpenseAccountId BigInt
+    spoilageExpenseAccount   Account @relation("ConfigSpoilageExpenseAccount", fields: [spoilageExpenseAccountId], references: [id])
+
+    shrinkageExpenseAccountId BigInt
+    shrinkageExpenseAccount   Account @relation("ConfigShrinkageExpenseAccount", fields: [shrinkageExpenseAccountId], references: [id])
+
+    inventoryGainAccountId BigInt
+    inventoryGainAccount   Account @relation("ConfigInventoryGainAccount", fields: [inventoryGainAccountId], references: [id])
+
+    // E. Payables & Adjustments
+    accountsPayableAccountId BigInt
+    accountsPayableAccount   Account @relation("ConfigAccountsPayableAccount", fields: [accountsPayableAccountId], references: [id])
+
+    roundingAccountId BigInt
+    roundingAccount   Account @relation("ConfigRoundingAccount", fields: [roundingAccountId], references: [id])
+
+    // F. PERIOD CLOSING LOCK DATE
+    closingLockDate DateTime?
+
+    updatedAt DateTime @updatedAt
+
+    @@map("pos_configurations")
+}
+
+model Supplier {
+    id      BigInt  @id @default(autoincrement())
+    code    String  @unique(map: "suppliers_code_key")
+    name    String
+    contact String?
+    email   String?
+    phone   String?
+    address String? @db.Text
+    terms   String? @db.VarChar(50)
+
+    stockAdjustments StockAdjustment[]
+
+    disabledAt DateTime?
+    createdAt  DateTime  @default(now())
+    updatedAt  DateTime  @updatedAt
+
+    @@map("suppliers")
+}
+
+model User {
+    id       BigInt @id @default(autoincrement())
+    name     String
+    username String @unique
+    password String
+
+    createdById BigInt?
+    createdBy   User?   @relation("CreatedByUser", fields: [createdById], references: [id])
+
+    userSessions     UserSession[]     @relation("User")
+    createdUsers     User[]            @relation("CreatedByUser")
+    journalEntries   JournalEntry[]    @relation("JournalEntryCreator")
+    stockMovements   StockMovement[]   @relation("StockMovementCreator")
+    orders           Order[]           @relation("OrderCashier")
+    stockAdjustments StockAdjustment[] @relation("StockAdjustmentCreator")
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@map("users")
+}
+
+model UserSession {
+    id              BigInt @id @default(autoincrement())
+    refreshTokenJti String @unique
+
+    ipAddress String
+
+    userId BigInt
+    user   User   @relation("User", fields: [userId], references: [id])
+
+    loggedOutAt   DateTime?
+    revokedAt     DateTime?
+    expireAt      DateTime
+    lastRefreshAt DateTime  @default(now())
+    createdAt     DateTime  @default(now())
+
+    @@map("user_sessions")
+}

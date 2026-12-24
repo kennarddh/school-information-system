@@ -1,0 +1,7 @@
+# Build
+/build
+
+# vite-pwa dist
+/dev-dist/
+
+!.env

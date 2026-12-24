@@ -1,0 +1,55 @@
+export enum SortOrder {
+	Ascending = 'asc',
+	Descending = 'desc',
+}
+
+export enum ApiErrorResource {
+	Endpoint = 'Endpoint',
+	RateLimit = 'RateLimit',
+	RefreshToken = 'RefreshToken',
+	AccessToken = 'AccessToken',
+	User = 'User',
+	UserSession = 'UserSession',
+	Username = 'Username',
+	Duration = 'Duration',
+	DateTime = 'DateTime',
+}
+
+export enum ApiErrorKind {
+	NotFound = 'NotFound',
+	Unauthorized = 'Unauthorized',
+	Invalid = 'Invalid',
+	Inactive = 'Inactive',
+	Disabled = 'Disabled',
+	Exceeded = 'Exceeded',
+	Expired = 'Expired',
+	Taken = 'Taken',
+	CannotBeArray = 'CannotBeArray',
+	InternalServerError = 'InternalServerError',
+	Processed = 'Processed',
+	Unavailable = 'Unavailable',
+}
+
+export interface ApiOtherError {
+	resource: ApiErrorResource | null
+	kind: ApiErrorKind
+	field?: string // The exact input or array field (e.g., "entryNumber", "lines[2].accountId")
+	meta?: Record<string, string | number> // Dynamic values for i18n interpolation (e.g., { code: "101", name: "Cash" })
+}
+
+export enum UserSessionSortField {
+	CreatedAt = 'createdAt',
+	LastRefreshAt = 'lastRefreshAt',
+	ExpireAt = 'expireAt',
+}
+
+export enum UserSortField {
+	Name = 'name',
+	CreatedAt = 'createdAt',
+}
+
+export enum FilterEnableDisable {
+	Active = 'Active',
+	All = 'All',
+	Disabled = 'Disabled',
+}

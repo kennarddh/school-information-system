@@ -1,0 +1,151 @@
+generator client {
+    provider        = "prisma-client"
+    previewFeatures = ["relationJoins", "typedSql"]
+    output          = "./generated/"
+
+    runtime                = "nodejs"
+    moduleFormat           = "esm"
+    generatedFileExtension = "ts"
+    importFileExtension    = ""
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+model User {
+    id       BigInt @id @default(autoincrement())
+    name     String
+    username String @unique
+    password String
+
+    createdById BigInt?
+    createdBy   User?   @relation("CreatedByUser", fields: [createdById], references: [id])
+
+    userSessions UserSession[] @relation("User")
+    createdUsers User[]        @relation("CreatedByUser")
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@map("users")
+}
+
+model UserSession {
+    id              BigInt @id @default(autoincrement())
+    refreshTokenJti String @unique
+
+    ipAddress String
+
+    userId BigInt
+    user   User   @relation("User", fields: [userId], references: [id])
+
+    loggedOutAt   DateTime?
+    revokedAt     DateTime?
+    expireAt      DateTime
+    lastRefreshAt DateTime  @default(now())
+    createdAt     DateTime  @default(now())
+
+    @@map("user_sessions")
+}
+
+// ------------------------
+
+model Teacher {
+    id     BigInt @id @default(autoincrement())
+    userId BigInt // relation
+    name   String
+    email  String
+}
+
+model Room {
+    id   BigInt @id @default(autoincrement())
+    name String
+    code String @unique
+}
+
+model Term {
+    id        BigInt   @id @default(autoincrement())
+    name      String
+    startDate DateTime
+    endDate   DateTime
+}
+
+model Homeroom {
+    id                BigInt @id @default(autoincrement())
+    name              String
+    homeroomTeacherId BigInt // relation
+}
+
+model Student {
+    id         BigInt @id @default(autoincrement())
+    userId     BigInt // relation optional
+    name       String
+    email      String
+    homeroomId BigInt // relation
+}
+
+model Guardian {
+    id     BigInt @id @default(autoincrement())
+    userId BigInt // relation
+    name   String
+    email  String
+}
+
+model StudentGuardian {
+    userId   BigInt // relation
+    guardianId BigInt // relation
+	relationshipType String // Enum Mother, Father, Legal Guardian
+
+	@@id([userId, guardianId])
+}
+
+model Course {
+    id         BigInt  @id @default(autoincrement())
+    name       String
+    code       String  @unique
+    isElective Boolean
+}
+
+model ClassSection {
+    id   BigInt @id @default(autoincrement())
+    name String
+
+    courseId  BigInt // relation
+    termId    BigInt // relation
+    teacherId BigInt // relation
+}
+
+model StudentSectionEnrollment {
+    id BigInt @id @default(autoincrement())
+
+    studentId BigInt // relation
+    sectionId BigInt // relation
+}
+
+model Timetable {
+    id           BigInt @id @default(autoincrement())
+    sectionId    BigInt // relation
+    roomId       BigInt // relation
+    dayOfWeek    String
+    periodNumber Int
+}
+
+model DailyLessonLog {
+    id           BigInt   @id @default(autoincrement())
+    sectionId    BigInt // relation
+    date         DateTime
+    teacherNotes String
+}
+
+model DailyStudentAttendance {
+    id         BigInt   @id @default(autoincrement())
+    studentId  BigInt // relation
+    sectionId  BigInt // relation
+    date       DateTime
+    status     String // Enum Present, Late, Absent, Excused
+    reason     String
+    recordedAt DateTime
+}
+
+// group per cabang per jenjang

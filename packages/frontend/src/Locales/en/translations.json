@@ -1,0 +1,816 @@
+{
+	"common": {
+		"submit": "Submit",
+		"search": "Search",
+		"refreshData": "Refresh Data",
+		"create": "Create",
+		"close": "Close",
+		"showFilter": "Show Filter",
+		"hideFilter": "Hide Filter",
+		"resetFilter": "Reset Filter",
+		"back": "Back",
+		"home": "Home",
+		"refresh": "Refresh",
+		"edit": "Edit",
+		"all": "All",
+		"yes": "Yes",
+		"no": "No",
+		"disable": "Disable",
+		"enable": "Enable",
+		"disabled": "Disabled",
+		"active": "Active",
+		"dateTime": "{{date, datetime(weekday: long; year: numeric; month: long; day: numeric; hour: numeric; minute: numeric; hourCycle: h24)}}",
+		"currency": "{{value, currency(currency: IDR; maximumFractionDigits: 0)}}",
+		"duration": "{{value, duration}}",
+		"save": "Save",
+		"saveAndCreateAnother": "Save & Create Another",
+		"cancel": "Cancel",
+		"delete": "Delete",
+		"details": "Details",
+		"seeDetail": "See detail",
+		"description": "Description",
+		"lastUpdated": "Last Updated",
+		"includeDisabled": "Include Disabled",
+		"includeInactive": "Include Inactive",
+		"loadMore": "Load More",
+		"loading": "Loading...",
+		"duplicate": "Duplicate",
+		"reorder": "Re-order",
+		"createdSuccessfully": "{{item}} created successfully.",
+		"reverse": "Reverse Entry"
+	},
+	"auth": {
+		"name": "Name",
+		"username": "Username",
+		"password": "Password",
+		"hidePassword": "Hide password",
+		"showPassword": "Show password",
+		"logoutButton": "Logout",
+		"forgetPasswordLink": "Forget password?",
+		"login": {
+			"title": "Login",
+			"submit": "Login"
+		},
+		"haveAccountLoginLink": "Already have an account? Login"
+	},
+	"errors": {
+		"noData": "No data.",
+		"periodClosed": "Cannot post or modify transactions in a closed accounting period (Locked through {{date}}).",
+		"notFound": {
+			"title": "Page Not Found",
+			"text": "The page you are looking for does not exist."
+		},
+		"unknown": {
+			"title": "Unknown Error",
+			"text": "We are having a problem. Please try again later."
+		},
+		"network": {
+			"title": "Network Error",
+			"text": "We could not connect to the server. Please check your internet connection."
+		},
+		"accessDenied": {
+			"title": "Access Denied",
+			"text": "You do not have permission to access this resource."
+		},
+		"kinds": {
+			"NotFound": "The requested item was not found.",
+			"Taken": "This value is already taken.",
+			"Disabled": "This item is disabled and cannot be used.",
+			"Invalid": "Invalid data provided.",
+			"Inactive": "This item is inactive."
+		},
+		"Account": {
+			"NotFound": "The account does not exist.",
+			"Taken": "An account with code '{{code}}' already exists.",
+			"Disabled": "The account '{{name}}' ({{code}}) is disabled and cannot be used."
+		},
+		"JournalEntry": {
+			"Taken": "The entry number is already taken.",
+			"date": {
+				"Invalid": "Cannot post transactions to a closed period (Locked through {{date}})."
+			},
+			"lines": {
+				"Invalid": "Debits ({{debitTotal}}) and credits ({{creditTotal}}) must match."
+			}
+		},
+		"User": {
+			"NotFound": "The user was not found.",
+			"Taken": "The username is already taken."
+		},
+		"UserSession": {
+			"NotFound": "The session was not found.",
+			"Inactive": "The session is inactive."
+		},
+		"Category": {
+			"NotFound": "The category does not exist.",
+			"Taken": "A category with name '{{name}}' already exists.",
+			"Disabled": "The category '{{name}}' is disabled and cannot be used."
+		},
+		"Product": {
+			"NotFound": "The product does not exist.",
+			"Taken": "A product with name '{{name}}' already exists.",
+			"Disabled": "The product '{{name}}' is disabled and cannot be used.",
+			"CategoryRequired": "A category is required."
+		},
+		"StockAdjustment": {
+			"NotFound": "The stock adjustment does not exist.",
+			"Taken": "A stock adjustment with number '{{adjustmentNumber}}' already exists."
+		},
+		"Order": {
+			"NotFound": "The order does not exist.",
+			"Taken": "An order with number '{{orderNumber}}' already exists."
+		},
+		"Supplier": {
+			"NotFound": "The supplier does not exist.",
+			"Taken": "A supplier with code '{{code}}' already exists.",
+			"Disabled": "The supplier '{{name}}' is disabled and cannot be used."
+		}
+	},
+	"pwa": {
+		"manager": {
+			"modal": {
+				"Error": {
+					"title": "PWA Error",
+					"description": "App service worker failed to register."
+				},
+				"OfflineReady": {
+					"title": "Offline Ready",
+					"description": "App is ready to work offline."
+				},
+				"UpdateAvailable": {
+					"title": "An update is available.",
+					"description": "\"Update\" will refresh the app. You may lose the progress, if any. \"Close\" will install the update next time you visit the app.",
+					"update": "Update"
+				}
+			}
+		}
+	},
+	"languages": {
+		"changeLanguage": {
+			"tooltip": "Change Language"
+		},
+		"languages": {
+			"en": "English",
+			"id": "Bahasa Indonesia"
+		}
+	},
+	"home": {
+		"title": "Home"
+	},
+	"users": {
+		"name": "Name",
+		"username": "Username",
+		"password": "Password",
+		"createdBy": "Created By",
+		"noCreatedBy": "None",
+		"hidePassword": "Hide password",
+		"showPassword": "Show password",
+		"new": {
+			"title": "New User"
+		},
+		"edit": {
+			"title": "Edit User"
+		},
+		"list": {
+			"title": "Users"
+		},
+		"detail": {
+			"title": "User Detail"
+		}
+	},
+	"userSessions": {
+		"user": "User",
+		"ipAddress": "IP Address",
+		"createdAt": "Created At",
+		"expireAt": "Expire At",
+		"lastRefreshAt": "Last Refresh At",
+		"loggedOutAt": "Logged Out At",
+		"revokedAt": "Revoked At",
+		"revokeSession": "Revoke session",
+		"list": {
+			"title": "User Sessions"
+		},
+		"detail": {
+			"title": "User Session Detail"
+		}
+	},
+	"navigations": {
+		"brand": "Accounting",
+		"menu": {
+			"open": "Open menu"
+		},
+		"links": {
+			"home": "Home",
+			"profile": "Profile",
+			"users": "Users",
+			"userSessions": "User Sessions",
+			"accounts": "Accounts",
+			"journal": "Journal",
+			"categories": "Categories",
+			"products": "Products",
+			"stockAdjustments": "Stock Adjustments",
+			"orders": "Orders",
+			"reports": "Reports",
+			"profitAndLoss": "Profit & Loss",
+			"trialBalance": "Trial Balance",
+			"balanceSheet": "Balance Sheet",
+			"generalLedger": "General Ledger",
+			"zReport": "Z-Report (Closeout)",
+			"salesByProduct": "Sales by Product",
+			"inventoryValuation": "Inventory Valuation",
+			"settings": "POS Settings",
+			"stockMovement": "Stock Movement Audit",
+			"suppliers": "Suppliers"
+		}
+	},
+	"accounts": {
+		"code": "Code",
+		"name": "Name",
+		"type": "Type",
+		"status": "Status",
+		"createdAt": "Created At",
+		"new": {
+			"title": "New Account"
+		},
+		"edit": {
+			"title": "Edit Account"
+		},
+		"detail": {
+			"title": "Account Detail"
+		},
+		"list": {
+			"title": "Accounts"
+		},
+		"select": {
+			"button": "Select Account",
+			"title": "Select Account"
+		},
+		"enum": {
+			"type": {
+				"Asset": "Asset",
+				"Liability": "Liability",
+				"Equity": "Equity",
+				"Revenue": "Revenue",
+				"Expense": "Expense"
+			}
+		}
+	},
+	"journal": {
+		"entryNumber": "Entry Number",
+		"date": "Date",
+		"description": "Description",
+		"createdAt": "Created At",
+		"account": "Account",
+		"lineDescription": "Line Description",
+		"debit": "Debit",
+		"credit": "Credit",
+		"selectAccount": "Select Account",
+		"totals": "Totals",
+		"addLine": "Add Line",
+		"reversalDescription": "Reversal of {{entryNumber}}: {{description}}",
+		"new": {
+			"title": "New Journal Entry"
+		},
+		"detail": {
+			"title": "Journal Entry Detail"
+		},
+		"list": {
+			"title": "Journal"
+		}
+	},
+	"categories": {
+		"name": "Name",
+		"status": "Status",
+		"createdAt": "Created At",
+		"new": {
+			"title": "New Category"
+		},
+		"edit": {
+			"title": "Edit Category"
+		},
+		"detail": {
+			"title": "Category Detail"
+		},
+		"list": {
+			"title": "Categories"
+		},
+		"select": {
+			"button": "Select Category",
+			"title": "Select Category"
+		}
+	},
+	"products": {
+		"sku": "SKU",
+		"name": "Name",
+		"price": "Price",
+		"costPrice": "Cost",
+		"currentStock": "Stock",
+		"category": "Category",
+		"createdAt": "Created At",
+		"status": "Status",
+		"new": {
+			"title": "New Product"
+		},
+		"edit": {
+			"title": "Edit Product"
+		},
+		"detail": {
+			"title": "Product Detail"
+		},
+		"list": {
+			"title": "Products"
+		},
+		"select": {
+			"button": "Select Product",
+			"title": "Select Product"
+		}
+	},
+	"stockAdjustments": {
+		"adjustmentNumber": "Adjustment Number",
+		"date": "Date",
+		"type": "Type",
+		"reason": "Reason",
+		"totalCost": "Total Cost",
+		"createdBy": "Created By",
+		"items": "Items",
+		"product": "Product",
+		"quantity": "Quantity",
+		"unitCost": "Unit Cost",
+		"subtotalCost": "Subtotal",
+		"addItem": "Add Item",
+		"totals": "Total Cost",
+		"supplier": "Supplier / Vendor",
+		"noSupplier": "No Supplier (Ad-hoc / Internal)",
+		"new": {
+			"title": "New Stock Adjustment"
+		},
+		"detail": {
+			"title": "Stock Adjustment Detail"
+		},
+		"list": {
+			"title": "Stock Adjustments"
+		},
+		"enum": {
+			"type": {
+				"Waste": "Waste",
+				"Correction": "Correction",
+				"Restock": "Restock"
+			}
+		},
+		"bulkImport": {
+			"uploadCountSheet": "Upload Count Sheet (CSV)",
+			"downloadTemplate": "Download Template",
+			"parsingError": "Failed to parse CSV file. Ensure valid CSV format.",
+			"invalidColumns": "Missing required header: 'sku' or 'quantity'.",
+			"noMatchingProducts": "No valid product SKUs found in the CSV."
+		}
+	},
+	"orders": {
+		"orderNumber": "Order Number",
+		"date": "Date",
+		"status": "Status",
+		"paymentMethod": "Payment Method",
+		"totalAmount": "Total Amount",
+		"totalCost": "Total Cost",
+		"itemsCount": "Items Count",
+		"cashier": "Cashier",
+		"journalEntry": "Linked Journal Entry",
+		"product": "Product",
+		"quantity": "Quantity",
+		"unitPrice": "Price",
+		"unitCost": "Cost",
+		"subtotal": "Subtotal",
+		"addItem": "Add Item",
+		"totals": "Total Amount",
+		"new": {
+			"title": "New Order"
+		},
+		"detail": {
+			"title": "Order Detail"
+		},
+		"list": {
+			"title": "Orders"
+		},
+		"enum": {
+			"status": {
+				"Completed": "Completed",
+				"Cancelled": "Cancelled",
+				"Refunded": "Refunded"
+			},
+			"paymentMethod": {
+				"Cash": "Cash",
+				"BankTransfer": "Bank Transfer",
+				"Card": "Card",
+				"QRIS": "QRIS"
+			}
+		},
+		"refund": {
+			"refundButton": "Refund Order",
+			"cancelButton": "Void / Cancel Order",
+			"confirmTitle": "Confirm Order Refund",
+			"confirmMessage": "Are you sure you want to refund order {{orderNumber}}? This will automatically reverse the revenue, restore inventory stock, and record a reversing journal entry.",
+			"confirmCancelTitle": "Confirm Order Void",
+			"confirmCancelMessage": "Are you sure you want to void order {{orderNumber}}?",
+			"successRefund": "Order {{orderNumber}} has been refunded successfully.",
+			"successCancel": "Order {{orderNumber}} has been voided successfully.",
+			"alreadyProcessed": "This order cannot be refunded because it is already {{status}}."
+		}
+	},
+	"breadcrumbs": {
+		"home": "Home",
+		"user": "Users",
+		"session": "Sessions",
+		"account": "Accounts",
+		"journal": "Journal",
+		"category": "Categories",
+		"product": "Products",
+		"stock-adjustment": "Stock Adjustments",
+		"order": "Orders",
+		"new": "New",
+		"edit": "Edit",
+		"report": "Reports",
+		"profit-and-loss": "Profit & Loss",
+		"trial-balance": "Trial Balance",
+		"balance-sheet": "Balance Sheet",
+		"general-ledger": "General Ledger",
+		"z-report": "Z-Report",
+		"sales-by-product": "Sales by Product",
+		"inventory-valuation": "Inventory Valuation",
+		"settings": "Settings",
+		"pos-configuration": "POS Configuration",
+		"stock-movement": "Stock Movements",
+		"supplier": "Suppliers"
+	},
+	"stockStatus": {
+		"inStock": "In Stock ({{count}})",
+		"lowStock": "Low Stock ({{count}})",
+		"outOfStock": "Out of Stock ({{count}})"
+	},
+	"cashCalculator": {
+		"title": "Cash Payment & Change Calculator",
+		"cashTendered": "Cash Received (Tendered)",
+		"changeDue": "Change Due",
+		"exact": "Exact",
+		"add10k": "+10k",
+		"add20k": "+20k",
+		"add50k": "+50k",
+		"add100k": "+100k"
+	},
+	"modals": {
+		"confirmDisable": {
+			"title": "Disable {{item}}",
+			"message": "Are you sure you want to disable \"{{name}}\"? It will no longer be available for transactions."
+		},
+		"confirmEnable": {
+			"title": "Enable {{item}}",
+			"message": "Are you sure you want to enable \"{{name}}\"?"
+		},
+		"confirmRevokeSession": {
+			"title": "Revoke User Session",
+			"message": "Are you sure you want to revoke the session for {{user}} from IP {{ip}}? The user will be logged out immediately."
+		}
+	},
+	"dashboard": {
+		"title": "Dashboard",
+		"quickActions": "Quick Actions",
+		"metrics": {
+			"todaySales": "Today's Sales",
+			"todayOrders": "Today's Orders",
+			"lowStock": "Low Stock Items",
+			"mtdProfit": "Month-to-Date Profit"
+		},
+		"metricsSub": {
+			"todaySales": "Gross revenue today",
+			"todayOrders": "Completed checkouts",
+			"lowStock": "Items with stock < 10",
+			"mtdProfit": "Sales revenue minus COGS"
+		},
+		"recentOrders": {
+			"title": "Recent Orders",
+			"empty": "No recent orders found."
+		},
+		"recentAdjustments": {
+			"title": "Recent Stock Adjustments",
+			"empty": "No recent stock adjustments found."
+		},
+		"viewAll": "View all",
+		"viewReports": "Reports Directory"
+	},
+	"reports": {
+		"exportAs": "Export As",
+		"exportExcel": "Excel (.xlsx)",
+		"exportPdf": "PDF Document",
+		"exportCsv": "CSV (Raw Data)",
+		"hub": {
+			"title": "Reports Directory",
+			"subtitle": "Select a financial, sales, or inventory report to view, analyze, and export.",
+			"openReport": "Open Report",
+			"sections": {
+				"financial": "Financial & Accounting Statements",
+				"financialDesc": "Double-entry GAAP statements, general ledger audit trails, and trial balances.",
+				"pos": "Point-of-Sale & Operations",
+				"posDesc": "Daily register till balancing, cashier closeouts, and product revenue rankings.",
+				"inventory": "Inventory & Asset Management",
+				"inventoryDesc": "Balance sheet inventory valuations and warehouse waste/shrinkage logs."
+			},
+			"cards": {
+				"pnl": "Revenue, cost of goods sold, operating expenses, and net profit margins over time.",
+				"trialBalance": "Verify debit and credit ledger balances for audit integrity.",
+				"balanceSheet": "Point-in-time financial position: Assets, Liabilities, and Equity.",
+				"generalLedger": "Detailed chronological debit/credit transactions and running balances for an account.",
+				"zReport": "End-of-day register balancing, payment method totals, and cashier reconciliations.",
+				"salesByProduct": "Ranked product sales, units sold, and gross margin percentages.",
+				"inventoryValuation": "On-hand stock monetary valuation and recorded physical audit shrinkage."
+			}
+		},
+		"profitAndLoss": {
+			"title": "Profit & Loss Statement",
+			"subtitle": "Income Statement (GAAP)",
+			"operatingRevenues": "Operating Revenues",
+			"cogs": "Cost of Goods Sold (COGS)",
+			"grossProfit": "Gross Profit",
+			"operatingExpenses": "Operating Expenses",
+			"netProfit": "Net Profit",
+			"netLoss": "Net Loss",
+			"account": "Account",
+			"amount": "Amount",
+			"totalRevenues": "Total Revenues",
+			"totalCogs": "Total Cost of Goods Sold",
+			"totalExpenses": "Total Operating Expenses",
+			"empty": "No financial transactions found for this period.",
+			"runReport": "Run Report"
+		},
+		"trialBalance": {
+			"title": "Trial Balance",
+			"subtitle": "General Ledger Debit & Credit Verification",
+			"balanced": "Balanced",
+			"outOfBalance": "Out of Balance (Diff: {{diff}})",
+			"accountCode": "Account Code",
+			"accountName": "Account Name",
+			"accountType": "Type",
+			"debit": "Debit",
+			"credit": "Credit",
+			"totals": "Total Balances",
+			"runReport": "Run Report",
+			"empty": "No account activity recorded in this period."
+		},
+		"balanceSheet": {
+			"title": "Balance Sheet",
+			"subtitle": "Statement of Financial Position (GAAP)",
+			"asOfDate": "As of Date",
+			"assets": "Assets",
+			"currentAssets": "Current & Fixed Assets",
+			"liabilities": "Liabilities",
+			"equity": "Equity",
+			"retainedEarnings": "Retained Earnings (Cumulative Net Income)",
+			"totalAssets": "Total Assets",
+			"totalLiabilities": "Total Liabilities",
+			"totalEquity": "Total Equity",
+			"totalLiabilitiesAndEquity": "Total Liabilities & Equity",
+			"balanced": "Balanced (Assets = Liabilities + Equity)",
+			"outOfBalance": "Out of Balance (Diff: {{diff}})",
+			"runReport": "Run Report",
+			"empty": "No balance sheet transactions found up to this date."
+		},
+		"generalLedger": {
+			"title": "General Ledger",
+			"subtitle": "Account Audit Trail & Running Balances",
+			"selectAccount": "Select Account",
+			"account": "Account",
+			"openingBalance": "Opening Balance",
+			"periodDebits": "Period Debits",
+			"periodCredits": "Period Credits",
+			"endingBalance": "Ending Balance",
+			"date": "Date",
+			"entryNumber": "Entry #",
+			"description": "Description",
+			"debit": "Debit",
+			"credit": "Credit",
+			"balance": "Running Balance",
+			"runReport": "Run Report",
+			"empty": "No transactions found for this account in the selected period.",
+			"normalBalance": "Normal Balance: {{type}}"
+		},
+		"zReport": {
+			"title": "Daily Register Closeout (Z-Report)",
+			"subtitle": "End-of-Day POS Till & Sales Reconciliation",
+			"cashier": "Cashier",
+			"allCashiers": "All Cashiers",
+			"date": "Register Date",
+			"runReport": "Generate Z-Report",
+			"summary": {
+				"grossSales": "Gross Sales",
+				"totalOrders": "Completed Orders",
+				"itemsSold": "Total Items Sold",
+				"avgTicket": "Average Ticket Size",
+				"totalCost": "Cost of Goods Sold",
+				"grossProfit": "Gross Margin",
+				"cashCollected": "Cash Tendered"
+			},
+			"payments": {
+				"title": "Payment Method Drawer Reconciliation",
+				"method": "Payment Method",
+				"orders": "Transactions",
+				"amount": "Total Collected",
+				"percent": "Share"
+			},
+			"categories": {
+				"title": "Sales by Category",
+				"category": "Category",
+				"quantity": "Qty Sold",
+				"revenue": "Revenue"
+			},
+			"topProducts": {
+				"title": "Top Selling Products",
+				"sku": "SKU",
+				"name": "Product",
+				"quantity": "Qty Sold",
+				"revenue": "Revenue"
+			},
+			"statuses": {
+				"title": "Order Status Breakdown",
+				"status": "Status",
+				"count": "Orders",
+				"amount": "Total Amount"
+			},
+			"empty": "No POS orders recorded for the selected date and cashier."
+		},
+		"salesByProduct": {
+			"title": "Sales by Product & Category",
+			"subtitle": "Product Performance, Volume & Profit Margins",
+			"categoryFilter": "Category Filter",
+			"allCategories": "All Categories",
+			"summary": {
+				"totalRevenue": "Total Revenue",
+				"totalProfit": "Gross Profit",
+				"unitsSold": "Units Sold",
+				"avgMargin": "Average Margin"
+			},
+			"categoriesTable": {
+				"title": "Category Performance Summary",
+				"category": "Category",
+				"uniqueProducts": "Products",
+				"units": "Units Sold",
+				"revenue": "Revenue",
+				"cost": "COGS",
+				"profit": "Gross Profit",
+				"margin": "Margin %"
+			},
+			"productsTable": {
+				"title": "Product Sales Breakdown",
+				"sku": "SKU",
+				"product": "Product",
+				"category": "Category",
+				"units": "Units Sold",
+				"revenue": "Revenue",
+				"cost": "COGS",
+				"profit": "Gross Profit",
+				"margin": "Margin %"
+			},
+			"empty": "No product sales recorded in the selected period."
+		},
+		"inventoryValuation": {
+			"title": "Inventory Valuation & Shrinkage",
+			"subtitle": "On-Hand Stock Asset Valuation & Loss Audit",
+			"period": "Shrinkage & Waste Period",
+			"summary": {
+				"totalValuation": "Total Inventory Value",
+				"totalUnits": "Units on Hand",
+				"wasteCost": "Waste / Spoilage",
+				"shrinkageCost": "Shrinkage / Audit Loss"
+			},
+			"valuationTable": {
+				"title": "Current On-Hand Inventory Valuation",
+				"sku": "SKU",
+				"product": "Product",
+				"category": "Category",
+				"stock": "Current Stock",
+				"unitCost": "Cost Price",
+				"totalValue": "Asset Value"
+			},
+			"shrinkageTable": {
+				"title": "Period Waste, Spoilage & Discrepancy Log",
+				"date": "Date",
+				"adjustmentNumber": "Adj #",
+				"type": "Type",
+				"product": "Product",
+				"quantity": "Qty Delta",
+				"unitCost": "Cost",
+				"subtotal": "Value Impact",
+				"reason": "Reason"
+			},
+			"emptyValuation": "No active products found in inventory.",
+			"emptyShrinkage": "No waste or stock adjustments recorded for this period."
+		},
+		"stockMovement": {
+			"title": "Stock Movement Audit (Stock Card)",
+			"subtitle": "Chronological Inflow & Outflow History Across Sales, Purchases & Adjustments",
+			"productFilter": "Product (Stock Card Filter)",
+			"allProducts": "All Products (Consolidated Log)",
+			"movementType": "Movement Type",
+			"allTypes": "All Types",
+			"summary": {
+				"totalIn": "Total Stock In (+)",
+				"totalOut": "Total Stock Out (-)",
+				"netDelta": "Net Stock Change",
+				"openingStock": "Opening Stock",
+				"closingStock": "Closing Stock",
+				"totalRecords": "Movement Records"
+			},
+			"table": {
+				"date": "Date & Time",
+				"refNumber": "Reference #",
+				"type": "Type",
+				"sku": "SKU",
+				"product": "Product",
+				"quantity": "Quantity",
+				"unitCost": "Cost / Unit",
+				"totalCost": "Total Value",
+				"runningStock": "Balance",
+				"user": "Created By",
+				"supplier": "Supplier / Source"
+			},
+			"types": {
+				"Sale": "Sale",
+				"Restock": "Restock",
+				"Waste": "Waste / Spoilage",
+				"Correction": "Correction",
+				"Return": "Return / Refund"
+			},
+			"empty": "No stock movements recorded for the selected criteria."
+		}
+	},
+	"settings": {
+		"index": {
+			"title": "System Settings",
+			"subtitle": "Configure application preferences, accounting GL mappings, and system options.",
+			"openSetting": "Open Setting",
+			"posConfig": {
+				"title": "POS Accounting Configuration",
+				"description": "Configure automated General Ledger mappings for cash, bank, revenue, inventory, and period closing lock dates."
+			}
+		},
+		"posConfiguration": {
+			"title": "POS Accounting Settings",
+			"subtitle": "Configure General Ledger (GL) account mappings for automated double-entry transactions.",
+			"saveButton": "Save Account Mappings",
+			"savedSuccessfully": "POS account mappings updated successfully.",
+			"sections": {
+				"cashAndBank": "Cash & Banking Accounts",
+				"cashAndBankDesc": "Accounts where customer cash and digital bank payments are recorded.",
+				"salesAndRevenue": "Sales & Revenue Recognition",
+				"salesAndRevenueDesc": "Accounts credited when customer orders are completed.",
+				"inventoryAndCogs": "Inventory Asset & COGS",
+				"inventoryAndCogsDesc": "Accounts updated when products are sold or depleted from inventory.",
+				"adjustments": "Stock Adjustments, Shrinkage & Waste",
+				"adjustmentsDesc": "GL accounts touched during inventory damage, loss, or audit surplus.",
+				"payables": "Supplier Payables & Rounding",
+				"payablesDesc": "Accounts for restock deliveries on credit and POS roundings.",
+				"periodClosing": "Accounting Period Closing (Lock Date)",
+				"periodClosingDesc": "Lock historical transactions. No orders, journals, or adjustments can be created or modified on or before this date."
+			},
+			"fields": {
+				"cashAccount": "Cash Drawer Account (Asset)",
+				"bankAccount": "Bank Account (Asset)",
+				"salesRevenueAccount": "Sales Revenue Account (Revenue)",
+				"inventoryAssetAccount": "Inventory Asset Account (Asset)",
+				"cogsAccount": "Cost of Goods Sold Account (Expense)",
+				"spoilageExpenseAccount": "Spoilage / Waste Expense Account (Expense)",
+				"shrinkageExpenseAccount": "Shrinkage / Shortage Loss Account (Expense)",
+				"inventoryGainAccount": "Inventory Gain / Surplus Account (Revenue)",
+				"accountsPayableAccount": "Accounts Payable Account (Liability)",
+				"roundingAccount": "Rounding Difference Account (Expense)",
+				"closingLockDate": "Books Closed Through (Lock Date)",
+				"noLockDate": "No lock date set (All periods open)",
+				"clearLockDate": "Clear / Unlock Period"
+			}
+		}
+	},
+	"suppliers": {
+		"code": "Supplier Code",
+		"name": "Supplier Name",
+		"contact": "Contact Person",
+		"email": "Email",
+		"phone": "Phone",
+		"address": "Address",
+		"terms": "Payment Terms",
+		"status": "Status",
+		"createdAt": "Created At",
+		"new": {
+			"title": "New Supplier"
+		},
+		"edit": {
+			"title": "Edit Supplier"
+		},
+		"detail": {
+			"title": "Supplier Detail"
+		},
+		"list": {
+			"title": "Suppliers"
+		},
+		"select": {
+			"button": "Select Supplier",
+			"title": "Select Supplier"
+		}
+	}
+}
